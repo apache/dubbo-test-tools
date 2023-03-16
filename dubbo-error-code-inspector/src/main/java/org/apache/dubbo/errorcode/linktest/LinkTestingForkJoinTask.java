@@ -41,7 +41,7 @@ public class LinkTestingForkJoinTask extends RecursiveTask<List<String>> {
 
     private final transient LinkTester linkTester;
 
-    public LinkTestingForkJoinTask(int start, int end, List<String> url, LinkTester linkTester) {
+    LinkTestingForkJoinTask(int start, int end, List<String> url, LinkTester linkTester) {
         this.start = start;
         this.end = end;
         this.url = url;
@@ -87,11 +87,29 @@ public class LinkTestingForkJoinTask extends RecursiveTask<List<String>> {
         FORK_JOIN_POOL.shutdown();
     }
 
+    /**
+     * Public entry method of LinkTestingForkJoinTask using DelegatingLinkTester.
+     *
+     * @param codes codes to test
+     * @return codes that missing corresponding document
+     */
     public static List<String> findDocumentMissingErrorCodes(List<String> codes) {
 
+        return findDocumentMissingErrorCodes(new DelegatingLinkTester(), codes);
+    }
+
+    /**
+     * <p>Entry method of LinkTestingForkJoinTask using custom link tester. Used by unit test.
+     * <p>The link tester will be closed when completed.
+     *
+     * @param codes codes to test
+     * @param testerObject link tester object
+     * @return codes that missing corresponding document
+     */
+    static List<String> findDocumentMissingErrorCodes(LinkTester testerObject, List<String> codes) {
         List<String> urls = codes.stream().distinct().sorted().collect(Collectors.toList());
 
-        try (LinkTester linkTester = new HttpRequestingLinkTester()) {
+        try (LinkTester linkTester = echo(testerObject)) {
             LinkTestingForkJoinTask firstTask = new LinkTestingForkJoinTask(0, urls.size(), urls, linkTester);
 
             return FORK_JOIN_POOL.invoke(firstTask)
@@ -103,5 +121,9 @@ public class LinkTestingForkJoinTask extends RecursiveTask<List<String>> {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    private static <T> T echo(T object) {
+        return object;
     }
 }
