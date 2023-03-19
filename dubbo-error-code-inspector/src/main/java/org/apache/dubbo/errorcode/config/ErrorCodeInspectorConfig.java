@@ -57,7 +57,10 @@ public class ErrorCodeInspectorConfig {
 
             } catch (InstantiationException | NoSuchMethodException | InvocationTargetException |
                      IllegalAccessException | ClassNotFoundException e) {
-                throw new RuntimeException(e);
+                System.out.println("Error occurred while loading reporters. Stack trace is below: ");
+                e.printStackTrace();
+
+                // Print message and continue.
             }
         }
 
