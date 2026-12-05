@@ -40,8 +40,10 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 /**
@@ -49,7 +51,7 @@ import java.util.stream.Collectors;
  */
 public class Main {
 
-    private static final ThreadPoolExecutor EXECUTOR = new ThreadPoolExecutor(16, 32, 2, TimeUnit.MINUTES, new LinkedBlockingQueue<>());
+    private static final ThreadPoolExecutor EXECUTOR = createExecutor();
 
     private static final ErrorCodeExtractor ERROR_CODE_EXTRACTOR = new JavassistConstantPoolErrorCodeExtractor();
 
@@ -57,91 +59,109 @@ public class Main {
 
     private static String directoryToInspect;
 
+    static ThreadPoolExecutor createExecutor() {
+        AtomicInteger threadIndex = new AtomicInteger(1);
+        ThreadFactory daemonThreadFactory = runnable -> {
+            Thread thread = new Thread(runnable, "dubbo-eci-worker-" + threadIndex.getAndIncrement());
+            thread.setDaemon(true);
+            return thread;
+        };
+        ThreadPoolExecutor executor = new ThreadPoolExecutor(
+            16, 32, 2, TimeUnit.MINUTES, new LinkedBlockingQueue<>(), daemonThreadFactory);
+        executor.allowCoreThreadTimeOut(true);
+        return executor;
+    }
+
     public static void main(String[] args) {
+        run(args, EXECUTOR, LinkTestingForkJoinTask::closeHttpClient);
+    }
 
-        directoryToInspect = args[0];
-        System.out.println("Directory to inspect: " + directoryToInspect);
-
-        // Step 1
-        System.out.println("Scanning error codes and detecting invalid logger invocation...");
-
-        long millis1 = System.currentTimeMillis();
-
-        List<Path> targetFolders = FileUtils.getAllClassFilePaths(args[0]);
-        Map<Path, List<String>> fileBasedCodes = new HashMap<>(1024);
-        List<String> codes = Collections.synchronizedList(new ArrayList<>(30));
-        Map<String, List<MethodDefinition>> illegalLoggerMethodInvocations = new ConcurrentHashMap<>(256);
-
-        CountDownLatch countDownLatch = new CountDownLatch(targetFolders.size());
-
-        for (Path folder : targetFolders) {
-            EXECUTOR.submit(() -> handleSinglePackageFolder(
-                fileBasedCodes,
-                codes,
-                illegalLoggerMethodInvocations,
-                countDownLatch,
-                folder));
-        }
-
+    static void run(String[] args, ThreadPoolExecutor executor, Runnable postCleanUp) {
         try {
-            countDownLatch.await();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new RuntimeException(e);
-        }
+            directoryToInspect = args[0];
+            System.out.println("Directory to inspect: " + directoryToInspect);
 
-        long millis2 = System.currentTimeMillis();
-        System.out.println("Milliseconds elapsed: " + (millis2 - millis1));
+            // Step 1
+            System.out.println("Scanning error codes and detecting invalid logger invocation...");
 
-        // Step 2
-        System.out.println("Locating illegal logger method invocations...");
-        millis1 = System.currentTimeMillis();
+            long millis1 = System.currentTimeMillis();
 
-        Map<String, List<MethodDefinition>> illegalInvocationClassesAndLoggerMethods = illegalLoggerMethodInvocations.entrySet()
-            .stream()
-            .filter(e -> !e.getValue().isEmpty())
-            .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+            List<Path> targetFolders = FileUtils.getAllClassFilePaths(args[0]);
+            Map<Path, List<String>> fileBasedCodes = new HashMap<>(1024);
+            List<String> codes = Collections.synchronizedList(new ArrayList<>(30));
+            Map<String, List<MethodDefinition>> illegalLoggerMethodInvocations = new ConcurrentHashMap<>(256);
 
-        Map<String, List<LoggerMethodInvocation>> invalidLoggerMethodInvocationLocations = new HashMap<>();
+            CountDownLatch countDownLatch = new CountDownLatch(targetFolders.size());
 
-        Set<String> illegalInvocationClasses = illegalInvocationClassesAndLoggerMethods.keySet();
-        illegalInvocationClasses.forEach(x ->
-            invalidLoggerMethodInvocationLocations.put(
-                x, INVALID_LOGGER_INVOCATION_LOCATOR.locateInvalidLoggerInvocation(x)
-            )
-        );
-
-        millis2 = System.currentTimeMillis();
-        System.out.println("Milliseconds elapsed: " + (millis2 - millis1));
-
-        // Step 3
-        System.out.println("Finding error codes that document links are not reachable...");
-        millis1 = System.currentTimeMillis();
-
-        List<String> linksNotReachable = LinkTestingForkJoinTask.findDocumentMissingErrorCodes(codes);
-
-        millis2 = System.currentTimeMillis();
-        System.out.println("Milliseconds elapsed: " + (millis2 - millis1));
-        System.out.println();
-
-        InspectionResult inspectionResult = getInspectionResult(
-            codes,
-            illegalInvocationClassesAndLoggerMethods,
-            invalidLoggerMethodInvocationLocations,
-            linksNotReachable);
-
-        ErrorCodeInspectorConfig.REPORTERS.forEach(x -> x.report(inspectionResult));
-
-        cleanUp();
-
-        if (ErrorCodeInspectorConfig.REPORT_AS_ERROR) {
-            if (!inspectionResult.getIllegalInvocations().isEmpty() ||
-                !inspectionResult.getLinkNotReachableErrorCodes().isEmpty()) {
-
-                throw new IllegalStateException("Invalid situation occurred, check console or log for details;");
+            for (Path folder : targetFolders) {
+                executor.submit(() -> handleSinglePackageFolder(
+                    fileBasedCodes,
+                    codes,
+                    illegalLoggerMethodInvocations,
+                    countDownLatch,
+                    folder));
             }
-        } else {
-            System.out.println("Tolerance mode enabled, will not throw exception.");
+
+            try {
+                countDownLatch.await();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new RuntimeException(e);
+            }
+
+            long millis2 = System.currentTimeMillis();
+            System.out.println("Milliseconds elapsed: " + (millis2 - millis1));
+
+            // Step 2
+            System.out.println("Locating illegal logger method invocations...");
+            millis1 = System.currentTimeMillis();
+
+            Map<String, List<MethodDefinition>> illegalInvocationClassesAndLoggerMethods = illegalLoggerMethodInvocations.entrySet()
+                .stream()
+                .filter(e -> !e.getValue().isEmpty())
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+
+            Map<String, List<LoggerMethodInvocation>> invalidLoggerMethodInvocationLocations = new HashMap<>();
+
+            Set<String> illegalInvocationClasses = illegalInvocationClassesAndLoggerMethods.keySet();
+            illegalInvocationClasses.forEach(x ->
+                invalidLoggerMethodInvocationLocations.put(
+                    x, INVALID_LOGGER_INVOCATION_LOCATOR.locateInvalidLoggerInvocation(x)
+                )
+            );
+
+            millis2 = System.currentTimeMillis();
+            System.out.println("Milliseconds elapsed: " + (millis2 - millis1));
+
+            // Step 3
+            System.out.println("Finding error codes that document links are not reachable...");
+            millis1 = System.currentTimeMillis();
+
+            List<String> linksNotReachable = LinkTestingForkJoinTask.findDocumentMissingErrorCodes(codes);
+
+            millis2 = System.currentTimeMillis();
+            System.out.println("Milliseconds elapsed: " + (millis2 - millis1));
+            System.out.println();
+
+            InspectionResult inspectionResult = getInspectionResult(
+                codes,
+                illegalInvocationClassesAndLoggerMethods,
+                invalidLoggerMethodInvocationLocations,
+                linksNotReachable);
+
+            ErrorCodeInspectorConfig.REPORTERS.forEach(x -> x.report(inspectionResult));
+
+            if (ErrorCodeInspectorConfig.REPORT_AS_ERROR) {
+                if (!inspectionResult.getIllegalInvocations().isEmpty() ||
+                    !inspectionResult.getLinkNotReachableErrorCodes().isEmpty()) {
+
+                    throw new IllegalStateException("Invalid situation occurred, check console or log for details;");
+                }
+            } else {
+                System.out.println("Tolerance mode enabled, will not throw exception.");
+            }
+        } finally {
+            cleanUp(executor, postCleanUp);
         }
     }
 
@@ -197,8 +217,13 @@ public class Main {
         }
     }
 
-    private static void cleanUp() {
-        EXECUTOR.shutdown();
-        LinkTestingForkJoinTask.closeHttpClient();
+    static void cleanUp(ThreadPoolExecutor executor, Runnable postCleanUp) {
+        try {
+            executor.shutdownNow();
+        } finally {
+            if (postCleanUp != null) {
+                postCleanUp.run();
+            }
+        }
     }
 }
