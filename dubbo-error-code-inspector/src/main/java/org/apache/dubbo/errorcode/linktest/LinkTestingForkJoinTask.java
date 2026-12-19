@@ -19,6 +19,7 @@ package org.apache.dubbo.errorcode.linktest;
 
 import org.apache.dubbo.errorcode.util.ErrorUrlUtils;
 
+import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.impl.client.CloseableHttpClient;
@@ -38,7 +39,17 @@ import java.util.stream.Collectors;
  */
 public class LinkTestingForkJoinTask extends RecursiveTask<Map<String, Boolean>> {
 
-    private static final CloseableHttpClient HTTP_CLIENT = HttpClients.createDefault();
+    static final int DEFAULT_CONNECT_TIMEOUT_MS = 10_000;
+
+    static final int DEFAULT_CONNECTION_REQUEST_TIMEOUT_MS = 10_000;
+
+    static final int DEFAULT_SOCKET_TIMEOUT_MS = 30_000;
+
+    private static final CloseableHttpClient HTTP_CLIENT = createHttpClient(
+        DEFAULT_CONNECT_TIMEOUT_MS,
+        DEFAULT_CONNECTION_REQUEST_TIMEOUT_MS,
+        DEFAULT_SOCKET_TIMEOUT_MS
+    );
 
     private static final int THRESHOLD = 10;
 
@@ -48,12 +59,33 @@ public class LinkTestingForkJoinTask extends RecursiveTask<Map<String, Boolean>>
 
     private final List<String> url;
 
+    private final CloseableHttpClient httpClient;
+
     private static final ForkJoinPool FORK_JOIN_POOL = new ForkJoinPool();
 
     public LinkTestingForkJoinTask(int start, int end, List<String> url) {
+        this(start, end, url, HTTP_CLIENT);
+    }
+
+    LinkTestingForkJoinTask(int start, int end, List<String> url, CloseableHttpClient httpClient) {
         this.start = start;
         this.end = end;
         this.url = url;
+        this.httpClient = httpClient;
+    }
+
+    static RequestConfig buildRequestConfig(int connectTimeoutMs, int connectionRequestTimeoutMs, int socketTimeoutMs) {
+        return RequestConfig.custom()
+            .setConnectTimeout(connectTimeoutMs)
+            .setConnectionRequestTimeout(connectionRequestTimeoutMs)
+            .setSocketTimeout(socketTimeoutMs)
+            .build();
+    }
+
+    static CloseableHttpClient createHttpClient(int connectTimeoutMs, int connectionRequestTimeoutMs, int socketTimeoutMs) {
+        return HttpClients.custom()
+            .setDefaultRequestConfig(buildRequestConfig(connectTimeoutMs, connectionRequestTimeoutMs, socketTimeoutMs))
+            .build();
     }
 
     @Override
@@ -63,8 +95,8 @@ public class LinkTestingForkJoinTask extends RecursiveTask<Map<String, Boolean>>
 
             int middle = (start + end) / 2;
 
-            LinkTestingForkJoinTask left = new LinkTestingForkJoinTask(start, middle, url);
-            LinkTestingForkJoinTask right = new LinkTestingForkJoinTask(middle, end, url);
+            LinkTestingForkJoinTask left = new LinkTestingForkJoinTask(start, middle, url, httpClient);
+            LinkTestingForkJoinTask right = new LinkTestingForkJoinTask(middle, end, url, httpClient);
 
             left.fork();
             right.fork();
@@ -85,17 +117,15 @@ public class LinkTestingForkJoinTask extends RecursiveTask<Map<String, Boolean>>
 
             for (int i = start; i < end; i++) {
 
-                HttpGet getRequest = new HttpGet(url.get(i));
+                String targetUrl = url.get(i);
+                HttpGet getRequest = new HttpGet(targetUrl);
                 getRequest.addHeader("Accept-Language", "zh-CN");
 
-                try {
-
-                    try (CloseableHttpResponse resp = HTTP_CLIENT.execute(getRequest)) {
-                        result.put(url.get(i), resp.getStatusLine().getStatusCode() == 200);
-                    }
-
+                try (CloseableHttpResponse resp = httpClient.execute(getRequest)) {
+                    result.put(targetUrl, resp.getStatusLine().getStatusCode() == 200);
                 } catch (IOException e) {
-                    throw new RuntimeException(e);
+                    System.err.println("Warning: failed to reach " + targetUrl + ": " + e.getMessage());
+                    result.put(targetUrl, false);
                 }
             }
 
