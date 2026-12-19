@@ -22,8 +22,13 @@ import org.apache.dubbo.errorcode.util.FileUtils;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 
 /**
@@ -115,5 +120,41 @@ class JdtBasedInvalidLoggerInvocationLocatorTest {
                 .stream()
                 .anyMatch(x -> x.getLoggerMethodInvocationCode().equals("logger.warn(\"Testing in DifferentPackageSubClass! \")"))
         );
+    }
+
+    @Test
+    void testGeneratedSourceUnderTargetGeneratedSourcesIsLocated(@TempDir Path tempDir) throws IOException {
+        Path originalClass = Paths.get(FileUtils.getResourceFilePath(MOCK_SOURCE_HAS_INVALID_INVOCATION)
+            .replace("/", File.separator));
+        Path originalSource = Paths.get(FileUtils.getSourceFilePathFromClassFilePath(originalClass.toString()));
+
+        Path copiedClass = tempDir.resolve(Paths.get("target", "classes", "org", "apache", "dubbo", "errorcode", "mock", "ParentClass.class"));
+        Path generatedSource = tempDir.resolve(Paths.get("target", "generated-sources", "java", "org", "apache", "dubbo", "errorcode", "mock", "ParentClass.java"));
+        Files.createDirectories(copiedClass.getParent());
+        Files.createDirectories(generatedSource.getParent());
+        Files.copy(originalClass, copiedClass);
+        Files.copy(originalSource, generatedSource);
+
+        List<LoggerMethodInvocation> methodInvocationList = LOCATOR.locateInvalidLoggerInvocation(copiedClass.toString());
+
+        Assertions.assertTrue(
+            methodInvocationList
+                .stream()
+                .anyMatch(x -> x.getLoggerMethodInvocationCode().equals("logger.warn(\"Testing in ParentClass! \")"))
+        );
+    }
+
+    @Test
+    void testMissingSourceFileReturnsEmptyListWithoutThrowing(@TempDir Path tempDir) throws IOException {
+        Path originalClass = Paths.get(FileUtils.getResourceFilePath(MOCK_SOURCE_HAS_INVALID_INVOCATION)
+            .replace("/", File.separator));
+
+        Path copiedClass = tempDir.resolve(Paths.get("target", "classes", "org", "apache", "dubbo", "errorcode", "mock", "ParentClass.class"));
+        Files.createDirectories(copiedClass.getParent());
+        Files.copy(originalClass, copiedClass);
+
+        List<LoggerMethodInvocation> methodInvocationList = LOCATOR.locateInvalidLoggerInvocation(copiedClass.toString());
+
+        Assertions.assertTrue(methodInvocationList.isEmpty());
     }
 }

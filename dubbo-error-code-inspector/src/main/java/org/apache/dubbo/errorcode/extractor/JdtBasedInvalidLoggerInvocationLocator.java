@@ -38,6 +38,7 @@ import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -71,7 +72,14 @@ public class JdtBasedInvalidLoggerInvocationLocator implements InvalidLoggerInvo
 
         Pattern pattern = Pattern.compile(loggerFieldName + "\\.(warn|error)+\\(");
 
-        String sourceText = FileUtils.openFileAsString(FileUtils.getSourceFilePathFromClassFilePath(classFile));
+        String sourceFilePath = FileUtils.getSourceFilePathFromClassFilePath(classFile);
+        if (!Files.isRegularFile(Paths.get(sourceFilePath))) {
+            System.err.println("Warning: source file not found for class " + classFile
+                + " (resolved: " + sourceFilePath + "), skipping invalid logger invocation location.");
+            return Collections.emptyList();
+        }
+
+        String sourceText = FileUtils.openFileAsString(sourceFilePath);
 
         Map<String, List<Integer>> lineOfInvocation = getLineOfLoggerInvocations(pattern, sourceText);
 
@@ -83,6 +91,9 @@ public class JdtBasedInvalidLoggerInvocationLocator implements InvalidLoggerInvo
 
         CompilationUnit n = (CompilationUnit) astParser.createAST(null);
         List<TypeDeclaration> types = n.types();
+        if (types.isEmpty()) {
+            return Collections.emptyList();
+        }
         TypeDeclaration type = types.get(0);
 
         List<LoggerMethodInvocation> invalidInvocations = new ArrayList<>();

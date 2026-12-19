@@ -21,8 +21,11 @@ import org.apache.dubbo.errorcode.config.ErrorCodeInspectorConfig;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
@@ -62,5 +65,47 @@ class FileUtilsTest {
                 "org", "apache", "dubbo", "errorcode", "mock", "GrandChildClass.class");
 
         Assertions.assertFalse(FileUtils.getAllClassFilesInDirectory(mockCodeBasePath, mockModulePath).contains(fileToIgnore));
+    }
+
+    @Test
+    void testGetSourceFilePathFallsBackToGeneratedSources(@TempDir Path tempDir) throws IOException {
+        Path classFile = tempDir.resolve(Paths.get("target", "classes", "org", "apache", "dubbo", "jakarta", "GeneratedClass.class"));
+        Path generatedSource = tempDir.resolve(Paths.get("target", "generated-sources", "java", "org", "apache", "dubbo", "jakarta", "GeneratedClass.java"));
+        Files.createDirectories(classFile.getParent());
+        Files.createDirectories(generatedSource.getParent());
+        Files.createFile(classFile);
+        Files.createFile(generatedSource);
+
+        String resolved = FileUtils.getSourceFilePathFromClassFilePath(classFile.toString());
+        Assertions.assertEquals(generatedSource.toString(), resolved);
+    }
+
+    @Test
+    void testGetSourceFilePathHandlesNestedInnerClassInGeneratedSources(@TempDir Path tempDir) throws IOException {
+        Path innerClassFile = tempDir.resolve(Paths.get("target", "classes", "org", "apache", "dubbo", "jakarta", "GeneratedClass$Inner$Deep.class"));
+        Path generatedSource = tempDir.resolve(Paths.get("target", "generated-sources", "java", "org", "apache", "dubbo", "jakarta", "GeneratedClass.java"));
+        Files.createDirectories(innerClassFile.getParent());
+        Files.createDirectories(generatedSource.getParent());
+        Files.createFile(innerClassFile);
+        Files.createFile(generatedSource);
+
+        String resolved = FileUtils.getSourceFilePathFromClassFilePath(innerClassFile.toString());
+        Assertions.assertEquals(generatedSource.toString(), resolved);
+    }
+
+    @Test
+    void testGetSourceFilePathPrefersMainSourcesWhenPresent(@TempDir Path tempDir) throws IOException {
+        Path classFile = tempDir.resolve(Paths.get("target", "classes", "org", "apache", "dubbo", "MainClass.class"));
+        Path mainSource = tempDir.resolve(Paths.get("src", "main", "java", "org", "apache", "dubbo", "MainClass.java"));
+        Path generatedSource = tempDir.resolve(Paths.get("target", "generated-sources", "java", "org", "apache", "dubbo", "MainClass.java"));
+        Files.createDirectories(classFile.getParent());
+        Files.createDirectories(mainSource.getParent());
+        Files.createDirectories(generatedSource.getParent());
+        Files.createFile(classFile);
+        Files.createFile(mainSource);
+        Files.createFile(generatedSource);
+
+        String resolved = FileUtils.getSourceFilePathFromClassFilePath(classFile.toString());
+        Assertions.assertEquals(mainSource.toString(), resolved);
     }
 }

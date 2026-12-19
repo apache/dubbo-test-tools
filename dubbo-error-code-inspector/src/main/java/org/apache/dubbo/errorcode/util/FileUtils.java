@@ -87,18 +87,48 @@ public final class FileUtils {
         String classesPathString = "\\target\\classes\\".replace("\\", File.separator);
         String sourcesPathString = "\\src\\main\\java\\".replace("\\", File.separator);
 
-        String sourceFilePathByReplace = classFilePath.replace(classesPathString, sourcesPathString)
-            .replace(".class", ".java");
+        String sourceFilePathByReplace = stripInnerClassSuffix(
+            classFilePath.replace(classesPathString, sourcesPathString).replace(".class", ".java"));
 
-        // Inner classes.
-        if (sourceFilePathByReplace.lastIndexOf('$') != -1) {
-            int dollarCharIndex = sourceFilePathByReplace.lastIndexOf('$');
-            String outerClassPath = sourceFilePathByReplace.substring(0, dollarCharIndex);
+        if (Files.isRegularFile(Paths.get(sourceFilePathByReplace))) {
+            return sourceFilePathByReplace;
+        }
 
-            return outerClassPath + ".java";
+        int classesIndex = classFilePath.indexOf(classesPathString);
+        if (classesIndex != -1) {
+            String moduleDir = classFilePath.substring(0, classesIndex);
+            String relativeSourcePath = stripInnerClassSuffix(
+                classFilePath.substring(classesIndex + classesPathString.length()).replace(".class", ".java"));
+
+            Path generatedSourcesDir = Paths.get(moduleDir, "target", "generated-sources");
+            if (Files.isDirectory(generatedSourcesDir)) {
+                try (Stream<Path> dirs = Files.walk(generatedSourcesDir, 3)) {
+                    Path matched = dirs
+                        .filter(Files::isDirectory)
+                        .sorted()
+                        .map(dir -> dir.resolve(relativeSourcePath))
+                        .filter(Files::isRegularFile)
+                        .findFirst()
+                        .orElse(null);
+                    if (matched != null) {
+                        return matched.toString();
+                    }
+                } catch (IOException ignored) {
+                    // Fall through to the default src/main/java path.
+                }
+            }
         }
 
         return sourceFilePathByReplace;
+    }
+
+    private static String stripInnerClassSuffix(String sourceFilePath) {
+        int lastSeparatorIndex = sourceFilePath.lastIndexOf(File.separatorChar);
+        int dollarCharIndex = sourceFilePath.indexOf('$', lastSeparatorIndex + 1);
+        if (dollarCharIndex != -1) {
+            return sourceFilePath.substring(0, dollarCharIndex) + ".java";
+        }
+        return sourceFilePath;
     }
 
     public static List<String> loadConfigurationFileInResources(String path) {
