@@ -6,7 +6,7 @@
 1. 代码中全部错误码的提取 （见下述截图中的 All Error Codes 部分）
 2. 错误码文档链接失效的判定 （见下述截图中的 Error codes which document links are not reachable 部分）
 3. 未用错误码的 Logger 方法的提示 （见下述截图中的 Illegal logger method invocations 部分）
-4. GitHub Actions 的自动检查。~~（目前不会抛出异常。其会将结果上传到 GitHub 的 Artifacts。）~~
+4. GitHub Actions 的自动检查。（~~目前不会抛出异常。~~ 现在已会。其会将结果上传到 GitHub 的 Artifacts。）
 
 # 对于 Apache Dubbo 主项目贡献者
 1. 如果你需要将某个文件排除出检查，请将 .class 文件相对于项目的根目录的路径（以反斜杠为分隔）加入到 `src/main/resources/exclusions.cfg` 中，如：

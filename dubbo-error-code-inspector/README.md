@@ -6,14 +6,14 @@ This module is the detailed implementation of mechanism that checks (document li
 1. Error code extraction. ('All Error Codes' in screenshot)
 2. Link testing of document of error codes. ('Error codes which document links are not reachable' in screenshot)
 3. Hint of logger method invocations which don't use error code. ('Illegal logger method invocations' in screenshot)
-4. Automatic checking in GitHub Actions. (Currently it does not throw exception. It will upload result to artifacts in GitHub Actions.)
+4. Automatic checking in GitHub Actions. (~~Currently it does not throw exception.~~ It does. It will upload result to artifacts in GitHub Actions.)
 
 # For Apache Dubbo Project Contributors
 1. If you want to exclude a class file from checking, please add the relative path to the project root of the `.class` file to `src/main/resources/exclusions.cfg`. Backslash should be used in this file. For example: 
 ```text
 dubbo-common\target\classes\org\apache\dubbo\common\utils\LogHelper.class
 ```
-2. If you need a path other than producing text output to the console and the text file, add an implementation of `org.apache.dubbo.errorcode.reporter.Reporter` (a no-argument shall be reserved), and add the full-qualified class name to `src/main/resources/reporter-classes.cfg`. For example: 
+2. If you need a path other than producing text output to the console and the text file, add an implementation of `org.apache.dubbo.errorcode.reporter.Reporter` (a no-argument constructor shall be reserved), and add the full-qualified class name to `src/main/resources/reporter-classes.cfg`. For example: 
 ```text
 org.apache.dubbo.errorcode.reporter.impl.FileOutputReporter
 ```
