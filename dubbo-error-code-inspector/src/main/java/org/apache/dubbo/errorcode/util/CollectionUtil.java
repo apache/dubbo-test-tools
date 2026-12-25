@@ -17,9 +17,7 @@
 
 package org.apache.dubbo.errorcode.util;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 /**
  * Collection utilities.
@@ -54,5 +52,32 @@ public final class CollectionUtil {
         map.put(k3, v3);
 
         return Collections.unmodifiableMap(map);
+    }
+
+    public static <E> List<E> listOf(E e) {
+        List<E> list = new ArrayList<>();
+
+        list.add(e);
+
+        return Collections.unmodifiableList(list);
+    }
+
+    public static <E> List<E> listOf(E e1, E e2) {
+        List<E> list = new ArrayList<>();
+
+        list.add(e1);
+        list.add(e2);
+
+        return Collections.unmodifiableList(list);
+    }
+
+    public static <E> List<E> listOf(E e1, E e2, E e3) {
+        List<E> list = new ArrayList<>();
+
+        list.add(e1);
+        list.add(e2);
+        list.add(e3);
+
+        return Collections.unmodifiableList(list);
     }
 }
