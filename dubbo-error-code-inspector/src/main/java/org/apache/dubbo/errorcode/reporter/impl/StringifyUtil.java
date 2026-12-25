@@ -64,6 +64,7 @@ final class StringifyUtil {
 
             if (loggerMethodInvocations.isEmpty()) {
                 illegalInvocationReportStringBuilder.append("(Unable to get the source. Please check the invoke by yourself.)");
+                illegalInvocationReportStringBuilder.append('\n');
                 continue;
             }
 
