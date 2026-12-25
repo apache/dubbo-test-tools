@@ -62,6 +62,11 @@ final class StringifyUtil {
 
             List<LoggerMethodInvocation> loggerMethodInvocations = inspectionResult.getInvalidLoggerMethodInvocationLocations().get(key);
 
+            if (loggerMethodInvocations.isEmpty()) {
+                illegalInvocationReportStringBuilder.append("(Unable to get the source. Please check the invoke by yourself.)");
+                continue;
+            }
+
             for (LoggerMethodInvocation mi : loggerMethodInvocations) {
                 illegalInvocationReportStringBuilder.append("Line ");
                 illegalInvocationReportStringBuilder.append(mi.getOccurredLines());
