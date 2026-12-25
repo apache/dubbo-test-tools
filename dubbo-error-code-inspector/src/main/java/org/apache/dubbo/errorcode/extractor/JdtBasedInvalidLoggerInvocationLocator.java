@@ -37,12 +37,7 @@ import org.eclipse.jdt.core.dom.TypeDeclaration;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Scanner;
+import java.util.*;
 import java.util.function.BinaryOperator;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
@@ -70,6 +65,13 @@ public class JdtBasedInvalidLoggerInvocationLocator implements InvalidLoggerInvo
         String loggerFieldName = getLoggerFieldName(classFile);
 
         Pattern pattern = Pattern.compile(loggerFieldName + "\\.(warn|error)+\\(");
+
+        String sourceFileName = FileUtils.getSourceFilePathFromClassFilePath(classFile);
+
+        if (!Files.isRegularFile(Paths.get(sourceFileName))) {
+            System.out.println("Unable to get source file of this class file: " + classFile);
+            return Collections.emptyList();
+        }
 
         String sourceText = FileUtils.openFileAsString(FileUtils.getSourceFilePathFromClassFilePath(classFile));
 
