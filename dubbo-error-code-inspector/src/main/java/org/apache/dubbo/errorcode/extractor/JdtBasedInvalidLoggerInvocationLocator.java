@@ -73,7 +73,7 @@ public class JdtBasedInvalidLoggerInvocationLocator implements InvalidLoggerInvo
             return Collections.emptyList();
         }
 
-        String sourceText = FileUtils.openFileAsString(FileUtils.getSourceFilePathFromClassFilePath(classFile));
+        String sourceText = FileUtils.openFileAsString(sourceFileName);
 
         Map<String, List<Integer>> lineOfInvocation = getLineOfLoggerInvocations(pattern, sourceText);
 
