@@ -66,7 +66,7 @@ final class SourceSearcher {
 
         String simpleReplaceResult = SourceSearcher.searchSourceFileBySimpleReplacing(classFilePath);
 
-        if (Files.isRegularFile(Paths.get(simpleReplaceResult))) {
+        if (!simpleReplaceResult.isEmpty()) {
             return simpleReplaceResult;
         }
 
