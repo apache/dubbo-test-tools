@@ -77,6 +77,12 @@ public final class FileUtils {
         return new String(openFileAsByteArray(filePath));
     }
 
+    /**
+     * Try gathering the corresponding source file of a class file.
+     *
+     * @param classFilePath absolute path of class file
+     * @return the corresponding source path, or an empty string if the source file can't find
+     */
     public static String getSourceFilePathFromClassFilePath(String classFilePath) {
         return SourceSearcher.searchSourceByMultipleMeans(classFilePath);
     }

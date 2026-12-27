@@ -143,13 +143,5 @@ final class SourceSearcher {
             e.printStackTrace();
             return "";
         }
-
-        // D:\dubbo\dubbo-plugin\dubbo-triple-servlet\target\generated-sources\java\org\apache\dubbo\rpc\protocol\tri\rest\support\servlet\jakarta
-        // D:\dubbo\dubbo-common\target\classes\org\apache\dubbo\common\\utils\LogHelper.class
-        // \target\classes\ [0]: Project root + moduleName
-        // ~[1]: Package + File Name = org\apache\dubbo\common\\utils\LogHelper.class
-        // P.o(~[1]).getParent() = org\apache\dubbo\common\\utils = Package name
-
-        // generated-sources/**/org/...
     }
 }
