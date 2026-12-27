@@ -15,4 +15,6 @@
  * limitations under the License.
  */
 
+package org.apache.dubbo.errorcode.nested;
+
 class Test5$Test6 {}
