@@ -1,0 +1,1 @@
+class Test5$Test6 {}

@@ -59,6 +59,11 @@ final class SourceSearcher {
     }
 
     static String searchSourceByMultipleMeans(String classFilePath) {
+
+        if (!Files.isRegularFile(Paths.get(classFilePath))) {
+            return "";
+        }
+
         String simpleReplaceResult = SourceSearcher.searchSourceFileBySimpleReplacing(classFilePath);
 
         if (Files.isRegularFile(Paths.get(simpleReplaceResult))) {
