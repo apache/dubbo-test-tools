@@ -35,12 +35,44 @@ final class SourceSearcher {
     private static final String TARGET_CLASSES_PATH_SEGMENT_REGEX =
             File.separatorChar == '\\' ? TARGET_CLASSES_PATH_SEGMENT.replace("\\", "\\\\") :
                     TARGET_CLASSES_PATH_SEGMENT;
-    
-    private static String removeInternalClassNameFromGivenPath(String sourceFilePathByReplace) {
-        int dollarCharIndex = sourceFilePathByReplace.lastIndexOf('$');
-        String outerClassPath = sourceFilePathByReplace.substring(0, dollarCharIndex);
 
-        return outerClassPath + ".java";
+    private static String removeInternalClassNameAndAddJavaExt(String originalPathString) {
+        Path originalPath = Paths.get(originalPathString);
+
+        String originalPathWithoutFileName;
+
+        Path originalPathParent = originalPath.getParent();
+        if (originalPathParent == null) {
+            originalPathWithoutFileName = "";
+        } else {
+            originalPathWithoutFileName = originalPathParent.toString();
+        }
+
+        String fileName = originalPath.getFileName().toString();
+
+        int dollarCharIndex = fileName.indexOf('$');
+        String mainClassName = fileName.substring(0, dollarCharIndex);
+
+        String parentPath = originalPathParent != null ? (originalPathWithoutFileName + File.separator) : "";
+
+        return parentPath + mainClassName + ".java";
+    }
+
+    static String searchSourceByMultipleMeans(String classFilePath) {
+        String simpleReplaceResult = SourceSearcher.searchSourceFileBySimpleReplacing(classFilePath);
+
+        if (Files.isRegularFile(Paths.get(simpleReplaceResult))) {
+            return simpleReplaceResult;
+        }
+
+        String generatedSourcesResult = SourceSearcher.searchSourceFileInGeneratedSources(classFilePath);
+
+        if (!generatedSourcesResult.isEmpty()) {
+            return generatedSourcesResult;
+        }
+
+        // Still can't find source file. Return an empty string.
+        return "";
     }
 
     static String searchSourceFileBySimpleReplacing(String classFilePath) {
@@ -53,11 +85,11 @@ final class SourceSearcher {
                 .replace(".class", ".java");
 
         // Normally should be an inner class when there's a dollar sign,
-        if (sourceFilePathByReplace.lastIndexOf('$') != -1 &&
+        if (classFilePath.lastIndexOf('$') != -1 &&
                 // To prevent the edge case that use dollar sign in the name of source file.
                 !Files.isRegularFile(Paths.get(sourceFilePathByReplace))
         ) {
-            simpleReplaceResult = removeInternalClassNameFromGivenPath(sourceFilePathByReplace);
+            simpleReplaceResult = removeInternalClassNameAndAddJavaExt(sourceFilePathByReplace);
         } else {
             simpleReplaceResult = sourceFilePathByReplace;
         }
@@ -82,7 +114,7 @@ final class SourceSearcher {
         try (Stream<Path> filesStream = Files.walk(generatedSourcesFolder)) {
 
             String javaFileNameToSearch = javaFileNameReplaceOnly.toString().lastIndexOf('$') != -1 ?
-                    removeInternalClassNameFromGivenPath(javaFileNameReplaceOnly.toString()) :
+                    removeInternalClassNameAndAddJavaExt(javaFileNameReplaceOnly.toString()) :
                     javaFileNameReplaceOnly.toString();
 
             List<Path> sourceFileList = filesStream.filter(x -> x.endsWith(javaFileNameToSearch))

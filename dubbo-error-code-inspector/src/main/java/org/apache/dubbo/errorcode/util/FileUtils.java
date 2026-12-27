@@ -78,20 +78,7 @@ public final class FileUtils {
     }
 
     public static String getSourceFilePathFromClassFilePath(String classFilePath) {
-        String simpleReplaceResult = SourceSearcher.searchSourceFileBySimpleReplacing(classFilePath);
-
-        if (Files.isRegularFile(Paths.get(simpleReplaceResult))) {
-            return simpleReplaceResult;
-        }
-
-        String generatedSourcesResult = SourceSearcher.searchSourceFileInGeneratedSources(classFilePath);
-
-        if (!generatedSourcesResult.isEmpty()) {
-            return generatedSourcesResult;
-        }
-
-        // Still can't find source file. Return an empty string.
-        return "";
+        return SourceSearcher.searchSourceByMultipleMeans(classFilePath);
     }
 
     public static List<String> loadConfigurationFileInResources(String path) {
