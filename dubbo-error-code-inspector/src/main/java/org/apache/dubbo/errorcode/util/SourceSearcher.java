@@ -62,9 +62,9 @@ final class SourceSearcher {
             simpleReplaceResult = sourceFilePathByReplace;
         }
 
-//        if (!Files.isRegularFile(Paths.get(simpleReplaceResult))) {
-//            return null;
-//        }
+        if (!Files.isRegularFile(Paths.get(simpleReplaceResult))) {
+            return "";
+        }
 
         return simpleReplaceResult;
     }
@@ -90,8 +90,8 @@ final class SourceSearcher {
                     .collect(Collectors.toList());
 
             if (sourceFileList.isEmpty()) {
-                // Edge case that the source file name contains dollar sign.
-                // Use the original name to try again.
+                // Edge case that the source file name contains dollar sign,
+                // use the original name to try again.
                 try (Stream<Path> anotherFilesStream = Files.walk(generatedSourcesFolder)) {
                     sourceFileList = anotherFilesStream.filter(x -> x.endsWith(javaFileNameReplaceOnly))
                             .filter(x -> x.getParent().endsWith(packagePath))
