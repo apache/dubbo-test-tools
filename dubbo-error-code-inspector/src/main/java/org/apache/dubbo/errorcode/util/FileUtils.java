@@ -81,7 +81,7 @@ public final class FileUtils {
      * Try gathering the corresponding source file of a class file.
      *
      * @param classFilePath absolute path of class file
-     * @return the corresponding source path, or an empty string if the source file can't find
+     * @return the corresponding source path, or an empty string if the source file can't be found
      */
     public static String getSourceFilePathFromClassFilePath(String classFilePath) {
         return SourceSearcher.searchSourceByMultipleMeans(classFilePath);
