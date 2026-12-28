@@ -28,11 +28,7 @@ import java.nio.channels.ReadableByteChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
-import java.util.Scanner;
+import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -44,7 +40,6 @@ public final class FileUtils {
 
     private static final Pattern WINDOWS_PATH_PATTERN = Pattern.compile("file:/\\w:/.*");
 
-
     private FileUtils() {
         throw new UnsupportedOperationException("No instance of FileUtils for you! ");
     }
@@ -54,9 +49,9 @@ public final class FileUtils {
 
         try (Stream<Path> filesStream = Files.walk(Paths.get(rootPath))) {
             targetFolders = filesStream.filter(x -> !x.toFile().isFile())
-                .filter(x -> x.toString().contains("classes") && !x.toString().contains("test-classes"))
-                .filter(x -> x.toString().contains("\\org\\apache\\dubbo".replace('\\', File.separatorChar)))
-                .collect(Collectors.toList());
+                    .filter(x -> x.toString().contains("classes") && !x.toString().contains("test-classes"))
+                    .filter(x -> x.toString().contains("\\org\\apache\\dubbo".replace('\\', File.separatorChar)))
+                    .collect(Collectors.toList());
 
             return targetFolders;
 
@@ -82,23 +77,14 @@ public final class FileUtils {
         return new String(openFileAsByteArray(filePath));
     }
 
+    /**
+     * Try gathering the corresponding source file of a class file.
+     *
+     * @param classFilePath absolute path of class file
+     * @return the corresponding source path, or an empty string if the source file can't be found
+     */
     public static String getSourceFilePathFromClassFilePath(String classFilePath) {
-
-        String classesPathString = "\\target\\classes\\".replace("\\", File.separator);
-        String sourcesPathString = "\\src\\main\\java\\".replace("\\", File.separator);
-
-        String sourceFilePathByReplace = classFilePath.replace(classesPathString, sourcesPathString)
-            .replace(".class", ".java");
-
-        // Inner classes.
-        if (sourceFilePathByReplace.lastIndexOf('$') != -1) {
-            int dollarCharIndex = sourceFilePathByReplace.lastIndexOf('$');
-            String outerClassPath = sourceFilePathByReplace.substring(0, dollarCharIndex);
-
-            return outerClassPath + ".java";
-        }
-
-        return sourceFilePathByReplace;
+        return SourceSearcher.searchSourceByMultipleMeans(classFilePath);
     }
 
     public static List<String> loadConfigurationFileInResources(String path) {

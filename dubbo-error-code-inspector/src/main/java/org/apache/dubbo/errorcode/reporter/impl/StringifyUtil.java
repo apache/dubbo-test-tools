@@ -54,13 +54,20 @@ final class StringifyUtil {
         sortedFileNameKeys.sort(FilePathComparator.getInstance());
 
         for (String key : sortedFileNameKeys) {
+            String sourceFile = FileUtils.getSourceFilePathFromClassFilePath(key);
 
-            illegalInvocationReportStringBuilder.append(FileUtils.getSourceFilePathFromClassFilePath(key));
+            illegalInvocationReportStringBuilder.append(sourceFile.isEmpty() ? key : sourceFile);
 
             illegalInvocationReportStringBuilder.append(": ");
             illegalInvocationReportStringBuilder.append("\n");
 
             List<LoggerMethodInvocation> loggerMethodInvocations = inspectionResult.getInvalidLoggerMethodInvocationLocations().get(key);
+
+            if (loggerMethodInvocations.isEmpty()) {
+                illegalInvocationReportStringBuilder.append("(Unable to get the source. Please check the invocation by yourself.)");
+                illegalInvocationReportStringBuilder.append('\n');
+                continue;
+            }
 
             for (LoggerMethodInvocation mi : loggerMethodInvocations) {
                 illegalInvocationReportStringBuilder.append("Line ");
