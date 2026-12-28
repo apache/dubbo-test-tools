@@ -9,11 +9,11 @@ This module is the detailed implementation of mechanism that checks (document li
 4. Automatic checking in GitHub Actions. (~~Currently it does not throw exception.~~ It does. It will upload result to artifacts in GitHub Actions.)
 
 # For Apache Dubbo Project Contributors
-1. If you want to exclude a class file from checking, please add the relative path to the project root of the `.class` file to `src/main/resources/exclusions.cfg`. Backslash should be used in this file. For example: 
+1. To exclude a file from inspecting, add the `.class` file's path relative to the project root (using backslashes as separators) to `src/main/resources/exclusions.cfg`, for example:
 ```text
 dubbo-common\target\classes\org\apache\dubbo\common\utils\LogHelper.class
 ```
-2. If you need a path other than producing text output to the console and the text file, add an implementation of `org.apache.dubbo.errorcode.reporter.Reporter` (a no-argument constructor shall be reserved), and add the full-qualified class name to `src/main/resources/reporter-classes.cfg`. For example: 
+2. To add an output destination other than the console or a text file, implement `org.apache.dubbo.errorcode.reporter.Reporter` (must provide a no-arg constructor) and add its fully qualified class name to src/main/resources/reporter-classes.cfg, for example:
 ```text
 org.apache.dubbo.errorcode.reporter.impl.FileOutputReporter
 ```
