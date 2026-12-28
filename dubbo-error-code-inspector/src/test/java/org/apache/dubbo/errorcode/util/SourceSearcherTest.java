@@ -37,17 +37,17 @@ class SourceSearcherTest {
     void testSearchSourceOfClassFileInMainSources() {
         String source = SourceSearcher.searchSourceByMultipleMeans(
                 resourceRoot.resolve(
-                        Paths.get("mock-source", "mock-project-with-generated-sources",
+                        Paths.get("mock-source", "testing-mock-source",
                                 "target", "classes",
-                                "org", "apache", "dubbo", "rpc", "protocol", "tri", "servlet", "TripleFilter.class")
+                                "org", "apache", "dubbo", "errorcode", "mock", "ParentClass.class")
 
                 ).toString()
         );
 
         Path expectedSourcePath = resourceRoot.resolve(
-                Paths.get("mock-source", "mock-project-with-generated-sources",
+                Paths.get("mock-source", "testing-mock-source",
                         "src", "main", "java",
-                        "org", "apache", "dubbo", "rpc", "protocol", "tri", "servlet", "TripleFilter.java")
+                        "org", "apache", "dubbo", "errorcode", "mock", "ParentClass.java")
         );
 
         Assertions.assertEquals(
@@ -60,17 +60,17 @@ class SourceSearcherTest {
     void testSearchSourceOfClassFileInGeneratedSources() {
         String source = SourceSearcher.searchSourceByMultipleMeans(
                 resourceRoot.resolve(
-                        Paths.get("mock-source", "mock-project-with-generated-sources",
+                        Paths.get("mock-source", "mock-project-with-nested-inner-classes",
                                 "target", "classes",
-                                "org", "apache", "dubbo", "rpc", "protocol", "tri", "servlet", "jakarta", "TripleFilter.class")
+                                "org", "apache", "dubbo", "errorcode", "nested", "Test7.class")
 
                 ).toString()
         );
 
         Path expectedSourcePath = resourceRoot.resolve(
-                Paths.get("mock-source", "mock-project-with-generated-sources",
+                Paths.get("mock-source", "mock-project-with-nested-inner-classes",
                         "target", "generated-sources", "java",
-                        "org", "apache", "dubbo", "rpc", "protocol", "tri", "servlet", "jakarta", "TripleFilter.java")
+                        "org", "apache", "dubbo", "errorcode", "nested", "Test7.java")
         );
 
         Assertions.assertEquals(
@@ -83,17 +83,17 @@ class SourceSearcherTest {
     void testSearchSourceOfInternalClassFileInGeneratedSources() {
         String source = SourceSearcher.searchSourceByMultipleMeans(
                 resourceRoot.resolve(
-                        Paths.get("mock-source", "mock-project-with-generated-sources",
+                        Paths.get("mock-source", "mock-project-with-nested-inner-classes",
                                 "target", "classes",
-                                "org", "apache", "dubbo", "rpc", "protocol", "tri", "servlet", "jakarta", "TripleFilter$TripleAsyncListener.class")
+                                "org", "apache", "dubbo", "errorcode", "nested", "Test7$Test8.class")
 
                 ).toString()
         );
 
         Path expectedSourcePath = resourceRoot.resolve(
-                Paths.get("mock-source", "mock-project-with-generated-sources",
+                Paths.get("mock-source", "mock-project-with-nested-inner-classes",
                         "target", "generated-sources", "java",
-                        "org", "apache", "dubbo", "rpc", "protocol", "tri", "servlet", "jakarta", "TripleFilter.java")
+                        "org", "apache", "dubbo", "errorcode", "nested", "Test7.java")
         );
 
         Assertions.assertEquals(
