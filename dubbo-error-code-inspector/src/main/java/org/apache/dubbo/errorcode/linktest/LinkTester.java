@@ -26,10 +26,10 @@ import java.util.List;
 public interface LinkTester extends Closeable {
 
     /**
-     * Find document missing error codes.
+     * Returns error codes without corresponding documentation.
      *
-     * @param codesToTest codes to test
-     * @return codes that missing corresponding document
+     * @param codesToTest error codes to verify
+     * @return error codes missing corresponding documentation
      */
     List<String> test(List<String> codesToTest);
 }

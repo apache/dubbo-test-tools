@@ -94,7 +94,7 @@ public class LinkTestingForkJoinTask extends RecursiveTask<List<String>> {
      * Public entry method of LinkTestingForkJoinTask using HttpRequestingLinkTester.
      *
      * @param codes codes to test
-     * @return codes that missing corresponding document
+     * @return error codes missing corresponding documentation
      */
     public static List<String> findDocumentMissingErrorCodes(List<String> codes) {
 
@@ -107,7 +107,7 @@ public class LinkTestingForkJoinTask extends RecursiveTask<List<String>> {
      *
      * @param codes codes to test
      * @param testerObject link tester object
-     * @return codes that missing corresponding document
+     * @return error codes missing corresponding documentation
      */
     static List<String> findDocumentMissingErrorCodes(LinkTester testerObject, List<String> codes) {
 

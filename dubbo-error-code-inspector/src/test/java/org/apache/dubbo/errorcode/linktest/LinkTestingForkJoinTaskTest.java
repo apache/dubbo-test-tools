@@ -30,7 +30,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * Unit tests of LinkTestingForkJoinTask, which uses mocked link tester.
+ * Unit tests of LinkTestingForkJoinTask, which uses a mocked link tester.
  */
 class LinkTestingForkJoinTaskTest {
 
