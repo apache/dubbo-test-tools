@@ -20,6 +20,7 @@ package org.apache.dubbo.errorcode.linktest.impl;
 import org.apache.dubbo.errorcode.linktest.LinkTester;
 import org.apache.dubbo.errorcode.util.ErrorUrlUtils;
 
+import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.impl.client.CloseableHttpClient;
@@ -38,8 +39,15 @@ public class HttpRequestingLinkTester implements LinkTester {
 
     private final CloseableHttpClient httpClient;
 
+    private static final RequestConfig DEFAULT_REQUEST_CONFIG = RequestConfig.custom()
+            .setConnectionRequestTimeout(10 * 1000)
+            .setSocketTimeout(10 * 1000)
+            .setConnectTimeout(10 * 1000)
+            .build();
+
     public HttpRequestingLinkTester() {
-        this(HttpClients.createDefault());
+        this(HttpClients.custom()
+                .setDefaultRequestConfig(DEFAULT_REQUEST_CONFIG).build());
     }
 
     public HttpRequestingLinkTester(CloseableHttpClient httpClient) {
