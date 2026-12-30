@@ -42,7 +42,7 @@ public class HttpRequestingLinkTester implements LinkTester {
         this(HttpClients.createDefault());
     }
 
-    HttpRequestingLinkTester(CloseableHttpClient httpClient) {
+    public HttpRequestingLinkTester(CloseableHttpClient httpClient) {
         this.httpClient = httpClient;
     }
 
@@ -53,22 +53,23 @@ public class HttpRequestingLinkTester implements LinkTester {
             return Collections.emptyList();
         }
 
-        List<String> urls = codes.stream()
+        List<String> sortedCodes = codes.stream()
                 .distinct()
                 .sorted()
-                .map(ErrorUrlUtils::getErrorUrl)
                 .collect(Collectors.toList());
 
         List<String> result = new ArrayList<>();
 
-        for (String url : urls) {
+        for (String code : sortedCodes) {
+
+            String url = ErrorUrlUtils.getErrorUrl(code);
 
             HttpGet getRequest = new HttpGet(url);
             getRequest.addHeader("Accept-Language", "zh-CN");
 
             try (CloseableHttpResponse resp = httpClient.execute(getRequest)) {
                 if (resp.getStatusLine().getStatusCode() != 200) {
-                    result.add(ErrorUrlUtils.getErrorCodeThroughErrorUrl(url));
+                    result.add(code);
                 }
 
             } catch (IOException e) {
