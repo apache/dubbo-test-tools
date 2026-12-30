@@ -32,10 +32,7 @@ import java.util.Collections;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 class HttpRequestingLinkTesterTest {
 
@@ -95,5 +92,16 @@ class HttpRequestingLinkTesterTest {
 
         verify(mockedHttpClient, never()).execute(any(HttpUriRequest.class));
         verify(mockedHttpClient, never()).close();
+    }
+
+    @Test
+    void testLinkTesterCloseWhetherCallsHttpClientClose() throws IOException {
+        CloseableHttpClient mockedHttpClient = generateMockedHttpClient(Arrays.asList("1-1", "3-3"));
+
+        try (HttpRequestingLinkTester httpRequestingLinkTester = new HttpRequestingLinkTester(mockedHttpClient)) {
+            httpRequestingLinkTester.test(Arrays.asList("1-1"));
+        }
+
+       verify(mockedHttpClient, atLeastOnce()).close();
     }
 }
