@@ -81,7 +81,11 @@ public class HttpRequestingLinkTester implements LinkTester {
                 }
 
             } catch (IOException e) {
-                throw new RuntimeException(e);
+                System.out.println("Unable to get request this url: " + url + "(code: " + code + ") Stack trace is below: ");
+                e.printStackTrace();
+
+                // Treat it as if the document didn't exist.
+                result.add(code);
             }
         }
 
