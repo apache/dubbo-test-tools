@@ -127,7 +127,11 @@ public class LinkTestingForkJoinTask extends RecursiveTask<List<String>> {
                     .collect(Collectors.toList());
 
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            System.out.println("Error occurred when testing links. Stack trace is below: ");
+            e.printStackTrace();
+
+            // Return an empty list.
+            return Collections.emptyList();
         }
     }
 
