@@ -97,7 +97,8 @@ public class HttpRequestingLinkTester implements LinkTester {
         try {
             httpClient.close();
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            System.out.println("Error occurred when closing http client. Stack trace is below: ");
+            e.printStackTrace();
         }
     }
 }
