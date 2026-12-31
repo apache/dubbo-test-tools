@@ -20,8 +20,8 @@ package org.apache.dubbo.errorcode;
 import org.apache.dubbo.errorcode.config.ErrorCodeInspectorConfig;
 import org.apache.dubbo.errorcode.linktest.LinkTestingForkJoinTask;
 import org.apache.dubbo.errorcode.reporter.InspectionResult;
-import org.apache.dubbo.errorcode.runner.RunnerStepChain;
-import org.apache.dubbo.errorcode.runner.RunnerStepChainImpl;
+import org.apache.dubbo.errorcode.runner.InspectingStepChain;
+import org.apache.dubbo.errorcode.runner.InspectingStepChainImpl;
 import org.apache.dubbo.errorcode.util.CollectionUtil;
 
 import java.util.HashMap;
@@ -38,8 +38,8 @@ public class Main {
         System.out.println("Directory to inspect: " + directoryToInspect);
 
         Map<String, Object> data = new HashMap<>(CollectionUtil.mapOf("directoryToInspect", directoryToInspect));
-        RunnerStepChain runnerStepChain = new RunnerStepChainImpl();
-        runnerStepChain.run(data);
+        InspectingStepChain inspectingStepChain = new InspectingStepChainImpl();
+        inspectingStepChain.run(data);
 
         InspectionResult inspectionResult = (InspectionResult) data.get("inspectionResult");
 

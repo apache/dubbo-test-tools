@@ -20,8 +20,8 @@ package org.apache.dubbo.errorcode.runner;
 import java.util.Map;
 
 /**
- * Info here.
+ * Represents a chain of inspecting steps.
  */
-public interface RunnerStepChain {
+public interface InspectingStepChain {
     void run(Map<String, Object> data);
 }

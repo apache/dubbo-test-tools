@@ -21,8 +21,8 @@ import org.apache.dubbo.errorcode.extractor.InvalidLoggerInvocationLocator;
 import org.apache.dubbo.errorcode.extractor.JdtBasedInvalidLoggerInvocationLocator;
 import org.apache.dubbo.errorcode.model.LoggerMethodInvocation;
 import org.apache.dubbo.errorcode.model.MethodDefinition;
-import org.apache.dubbo.errorcode.runner.RunnerStep;
-import org.apache.dubbo.errorcode.runner.RunnerStepChain;
+import org.apache.dubbo.errorcode.runner.InspectingStep;
+import org.apache.dubbo.errorcode.runner.InspectingStepChain;
 
 import java.util.HashMap;
 import java.util.List;
@@ -33,12 +33,12 @@ import java.util.stream.Collectors;
 /**
  * Info here.
  */
-public class LoadingIllegalLoggerMethodInvocationRunnerStep implements RunnerStep {
+public class LoadingIllegalLoggerMethodInvocationInspectingStep implements InspectingStep {
 
     private static final InvalidLoggerInvocationLocator INVALID_LOGGER_INVOCATION_LOCATOR = new JdtBasedInvalidLoggerInvocationLocator();
 
     @Override
-    public void run(Map<String, Object> data, RunnerStepChain chain) {
+    public void run(Map<String, Object> data, InspectingStepChain chain) {
         System.out.println("Locating illegal logger method invocations...");
         long millis1 = System.currentTimeMillis();
 

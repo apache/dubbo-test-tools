@@ -21,8 +21,8 @@ import org.apache.dubbo.errorcode.config.ErrorCodeInspectorConfig;
 import org.apache.dubbo.errorcode.model.LoggerMethodInvocation;
 import org.apache.dubbo.errorcode.model.MethodDefinition;
 import org.apache.dubbo.errorcode.reporter.InspectionResult;
-import org.apache.dubbo.errorcode.runner.RunnerStep;
-import org.apache.dubbo.errorcode.runner.RunnerStepChain;
+import org.apache.dubbo.errorcode.runner.InspectingStep;
+import org.apache.dubbo.errorcode.runner.InspectingStepChain;
 
 import java.util.List;
 import java.util.Map;
@@ -31,9 +31,9 @@ import java.util.stream.Collectors;
 /**
  * Info here.
  */
-public class ReportingRunnerStep implements RunnerStep {
+public class ReportingInspectingStep implements InspectingStep {
     @Override
-    public void run(Map<String, Object> data, RunnerStepChain chain) {
+    public void run(Map<String, Object> data, InspectingStepChain chain) {
 
         List<String> codes = (List<String>) data.get("codes");
         Map<String, List<MethodDefinition>> illegalInvocationClassesAndLoggerMethods = (Map<String, List<MethodDefinition>>) data.get("illegalInvocationClassesAndLoggerMethods");

@@ -18,8 +18,8 @@
 package org.apache.dubbo.errorcode.runner.step;
 
 import org.apache.dubbo.errorcode.linktest.LinkTestingForkJoinTask;
-import org.apache.dubbo.errorcode.runner.RunnerStep;
-import org.apache.dubbo.errorcode.runner.RunnerStepChain;
+import org.apache.dubbo.errorcode.runner.InspectingStep;
+import org.apache.dubbo.errorcode.runner.InspectingStepChain;
 
 import java.util.List;
 import java.util.Map;
@@ -27,9 +27,9 @@ import java.util.Map;
 /**
  * Info here.
  */
-public class LinkTestingRunnerStep implements RunnerStep {
+public class LinkTestingInspectingStep implements InspectingStep {
     @Override
-    public void run(Map<String, Object> data, RunnerStepChain chain) {
+    public void run(Map<String, Object> data, InspectingStepChain chain) {
         System.out.println("Finding error codes that document links are not reachable...");
         long millis1 = System.currentTimeMillis();
 

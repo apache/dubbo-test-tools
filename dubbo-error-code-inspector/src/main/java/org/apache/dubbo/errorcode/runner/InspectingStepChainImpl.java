@@ -17,10 +17,10 @@
 
 package org.apache.dubbo.errorcode.runner;
 
-import org.apache.dubbo.errorcode.runner.step.ErrorCodeScanningRunnerStep;
-import org.apache.dubbo.errorcode.runner.step.LinkTestingRunnerStep;
-import org.apache.dubbo.errorcode.runner.step.LoadingIllegalLoggerMethodInvocationRunnerStep;
-import org.apache.dubbo.errorcode.runner.step.ReportingRunnerStep;
+import org.apache.dubbo.errorcode.runner.step.ErrorCodeScanningInspectingStep;
+import org.apache.dubbo.errorcode.runner.step.LinkTestingInspectingStep;
+import org.apache.dubbo.errorcode.runner.step.LoadingIllegalLoggerMethodInvocationInspectingStep;
+import org.apache.dubbo.errorcode.runner.step.ReportingInspectingStep;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.Arrays;
@@ -30,20 +30,20 @@ import java.util.Map;
 /**
  * Info here.
  */
-public class RunnerStepChainImpl implements RunnerStepChain {
+public class InspectingStepChainImpl implements InspectingStepChain {
 
-    private final List<Class<? extends RunnerStep>> steps = Arrays.asList(
-            ErrorCodeScanningRunnerStep.class,
-            LoadingIllegalLoggerMethodInvocationRunnerStep.class,
-            LinkTestingRunnerStep.class,
-            ReportingRunnerStep.class);
+    private final List<Class<? extends InspectingStep>> steps = Arrays.asList(
+            ErrorCodeScanningInspectingStep.class,
+            LoadingIllegalLoggerMethodInvocationInspectingStep.class,
+            LinkTestingInspectingStep.class,
+            ReportingInspectingStep.class);
 
     private int index = 0;
 
     @Override
     public void run(Map<String, Object> data) {
         if (index < steps.size()) {
-            RunnerStep step;
+            InspectingStep step;
 
             try {
                 step = steps.get(index).getConstructor().newInstance();

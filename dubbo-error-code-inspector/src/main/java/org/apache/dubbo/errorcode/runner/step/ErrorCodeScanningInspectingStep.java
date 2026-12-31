@@ -21,8 +21,8 @@ import org.apache.dubbo.errorcode.config.ErrorCodeInspectorConfig;
 import org.apache.dubbo.errorcode.extractor.ErrorCodeExtractor;
 import org.apache.dubbo.errorcode.extractor.JavassistConstantPoolErrorCodeExtractor;
 import org.apache.dubbo.errorcode.model.MethodDefinition;
-import org.apache.dubbo.errorcode.runner.RunnerStep;
-import org.apache.dubbo.errorcode.runner.RunnerStepChain;
+import org.apache.dubbo.errorcode.runner.InspectingStep;
+import org.apache.dubbo.errorcode.runner.InspectingStepChain;
 import org.apache.dubbo.errorcode.util.FileUtils;
 
 import java.io.IOException;
@@ -37,13 +37,13 @@ import java.util.stream.Stream;
 /**
  * Info here.
  */
-public class ErrorCodeScanningRunnerStep implements RunnerStep {
+public class ErrorCodeScanningInspectingStep implements InspectingStep {
     private final ThreadPoolExecutor executor = new ThreadPoolExecutor(16, 32, 2, TimeUnit.MINUTES, new LinkedBlockingQueue<>());
 
     private final ErrorCodeExtractor errorCodeExtractor = new JavassistConstantPoolErrorCodeExtractor();
 
     @Override
-    public void run(Map<String, Object> data, RunnerStepChain chain) {
+    public void run(Map<String, Object> data, InspectingStepChain chain) {
         System.out.println("Scanning error codes and detecting invalid logger invocation...");
 
         long millis1 = System.currentTimeMillis();
