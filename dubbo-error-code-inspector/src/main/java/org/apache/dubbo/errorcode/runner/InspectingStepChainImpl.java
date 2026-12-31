@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Info here.
+ * Implementation of InspectingStepChain.
  */
 public class InspectingStepChainImpl implements InspectingStepChain {
 

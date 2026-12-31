@@ -35,7 +35,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Info here.
+ * Step 1 - Scan error codes and logger invocation.
  */
 public class ErrorCodeScanningInspectingStep implements InspectingStep {
     private final ThreadPoolExecutor executor = new ThreadPoolExecutor(16, 32, 2, TimeUnit.MINUTES, new LinkedBlockingQueue<>());

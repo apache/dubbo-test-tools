@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Info here.
+ * Step 3 - Verify whether documentation exists for the error code.
  */
 public class LinkTestingInspectingStep implements InspectingStep {
     @Override

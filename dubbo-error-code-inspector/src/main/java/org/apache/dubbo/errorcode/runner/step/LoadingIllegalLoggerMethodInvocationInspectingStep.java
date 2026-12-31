@@ -31,7 +31,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Info here.
+ * Step 2 - Find the line numbers where non-designated loggers are invoked.
  */
 public class LoadingIllegalLoggerMethodInvocationInspectingStep implements InspectingStep {
 

@@ -29,7 +29,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Info here.
+ * Step 4 - Make a brief report.
  */
 public class ReportingInspectingStep implements InspectingStep {
     @Override
