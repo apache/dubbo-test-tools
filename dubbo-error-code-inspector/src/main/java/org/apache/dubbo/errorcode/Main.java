@@ -36,14 +36,15 @@ public class Main {
 
         String directoryToInspect = args[0];
         System.out.println("Directory to inspect: " + directoryToInspect);
-
         Map<String, Object> data = new HashMap<>(CollectionUtil.mapOf("directoryToInspect", directoryToInspect));
+
+        InspectionResult inspectionResult;
+
         InspectingStepChain inspectingStepChain = new InspectingStepChainImpl();
         inspectingStepChain.run(data);
 
-        InspectionResult inspectionResult = (InspectionResult) data.get("inspectionResult");
+        inspectionResult = (InspectionResult) data.get("inspectionResult");
 
-        cleanUp();
 
         if (ErrorCodeInspectorConfig.REPORT_AS_ERROR) {
             if (!inspectionResult.getIllegalInvocations().isEmpty() ||
@@ -54,9 +55,5 @@ public class Main {
         } else {
             System.out.println("Tolerance mode enabled, will not throw exception.");
         }
-    }
-
-    private static void cleanUp() {
-        LinkTestingForkJoinTask.closeHttpClient();
     }
 }

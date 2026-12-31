@@ -33,7 +33,13 @@ public class LinkTestingInspectingStep implements InspectingStep {
         System.out.println("Finding error codes that document links are not reachable...");
         long millis1 = System.currentTimeMillis();
 
-        List<String> linksNotReachable = LinkTestingForkJoinTask.findDocumentMissingErrorCodes((List<String>) data.get("codes"));
+        List<String> linksNotReachable;
+
+        try {
+            linksNotReachable = LinkTestingForkJoinTask.findDocumentMissingErrorCodes((List<String>) data.get("codes"));
+        } finally {
+            LinkTestingForkJoinTask.closeHttpClient();
+        }
 
         long millis2 = System.currentTimeMillis();
         System.out.println("Milliseconds elapsed: " + (millis2 - millis1));
