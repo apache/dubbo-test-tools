@@ -48,37 +48,39 @@ public class ErrorCodeScanningInspectingStep implements InspectingStep {
 
         long millis1 = System.currentTimeMillis();
 
-        List<Path> targetFolders = FileUtils.getAllClassFilePaths((String) data.get("directoryToInspect"));
-        Map<Path, List<String>> fileBasedCodes = new HashMap<>(1024);
-        List<String> codes = Collections.synchronizedList(new ArrayList<>(30));
-        Map<String, List<MethodDefinition>> illegalLoggerMethodInvocations = new ConcurrentHashMap<>(256);
-
-        CountDownLatch countDownLatch = new CountDownLatch(targetFolders.size());
-
-        for (Path folder : targetFolders) {
-            executor.submit(() -> handleSinglePackageFolder(
-                    fileBasedCodes,
-                    codes,
-                    illegalLoggerMethodInvocations,
-                    countDownLatch,
-                    folder, (String) data.get("directoryToInspect")));
-        }
-
         try {
-            countDownLatch.await();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new RuntimeException(e);
-        }
+            List<Path> targetFolders = FileUtils.getAllClassFilePaths((String) data.get("directoryToInspect"));
+            Map<Path, List<String>> fileBasedCodes = new HashMap<>(1024);
+            List<String> codes = Collections.synchronizedList(new ArrayList<>(30));
+            Map<String, List<MethodDefinition>> illegalLoggerMethodInvocations = new ConcurrentHashMap<>(256);
 
-        data.put("fileBasedCodes", fileBasedCodes);
-        data.put("codes", codes);
-        data.put("illegalLoggerMethodInvocations", illegalLoggerMethodInvocations);
+            CountDownLatch countDownLatch = new CountDownLatch(targetFolders.size());
+
+            for (Path folder : targetFolders) {
+                executor.submit(() -> handleSinglePackageFolder(
+                        fileBasedCodes,
+                        codes,
+                        illegalLoggerMethodInvocations,
+                        countDownLatch,
+                        folder, (String) data.get("directoryToInspect")));
+            }
+
+            try {
+                countDownLatch.await();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new RuntimeException(e);
+            }
+
+            data.put("fileBasedCodes", fileBasedCodes);
+            data.put("codes", codes);
+            data.put("illegalLoggerMethodInvocations", illegalLoggerMethodInvocations);
+        } finally {
+            executor.shutdown();
+        }
 
         long millis2 = System.currentTimeMillis();
         System.out.println("Milliseconds elapsed: " + (millis2 - millis1));
-
-        executor.shutdown();
 
         chain.run(data);
     }
