@@ -130,8 +130,8 @@ public class LinkTestingForkJoinTask extends RecursiveTask<List<String>> {
             System.out.println("Error occurred when testing links. Stack trace is below: ");
             e.printStackTrace();
 
-            // Return an empty list.
-            return Collections.emptyList();
+            // Return all codes.
+            return codes;
         }
     }
 
